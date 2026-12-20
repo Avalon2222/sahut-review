@@ -85,7 +85,7 @@ npm run typecheck
 npm run build
 ```
 
-Mode AI butuh `GROQ_API_KEY` (lihat `.env.example`). Tanpa kunci, semua fitur tetap jalan dengan mode cepat. `?lang=en` membuka versi bahasa Inggris.
+Mode AI butuh `GROQ_API_KEY` (lihat `.env.example`). Tanpa kunci, semua fitur tetap jalan dengan mode cepat. Cek mode yang aktif di `/api/status` (`{"ai": true}` berarti Groq tersambung), atau lihat lencana di pojok kanan atas. `?lang=en` membuka versi bahasa Inggris.
 
 ## Lisensi
 
