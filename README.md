@@ -72,7 +72,7 @@ src/
   app/api/reply       draf balasan AI (cek Origin + batas 40 / 10 menit)
   app/api/report      laporan mingguan AI
   components/         Inbox, MapsCard, Report, Autopilot, TryIt
-tests/                41 tes (node:test)
+tests/                42 tes (node:test)
 ```
 
 ## Menjalankan
