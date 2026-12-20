@@ -179,16 +179,24 @@ export function readReportFacts(body: Record<string, unknown>): { facts: ReportF
   };
 }
 
+/** Spells out the direction so the model never calls a small drop a rise. */
+export function trendWord(now: number | null, prev: number | null): string {
+  if (now === null || prev === null) return "no comparison";
+  const diff = now - prev;
+  if (Math.abs(diff) < 0.05) return `flat (${diff >= 0 ? "+" : ""}${diff.toFixed(2)}; call it stable, not up or down)`;
+  return `${diff > 0 ? "UP" : "DOWN"} ${Math.abs(diff).toFixed(2)}`;
+}
+
 export function reportPrompt(facts: ReportFacts, lang: Lang): string {
   const themes = facts.themes.map((theme) => `- ${topicLabel[theme.topic].en}: ${theme.now} this week, ${theme.prev} last week${theme.outlet ? `, mostly at ${outletById(theme.outlet).short}` : ""}`).join("\n") || "- none";
   const quotes = facts.quotes.map((quote) => `- (${topicLabel[quote.topic].en}) "${quote.text}"`).join("\n") || "- none";
   const risks = Object.entries(facts.risks).map(([risk, count]) => `${count} ${risk}`).join(", ") || "none";
-  const outletLines = facts.outlets.map((outlet) => `- ${outletById(outlet.id).short}: ${outlet.avg?.toFixed(2) ?? "-"} stars this week (${outlet.count} reviews), ${outlet.prevAvg?.toFixed(2) ?? "-"} last week`).join("\n");
+  const outletLines = facts.outlets.map((outlet) => `- ${outletById(outlet.id).short}: ${outlet.avg?.toFixed(2) ?? "-"} stars this week (${outlet.count} reviews), ${outlet.prevAvg?.toFixed(2) ?? "-"} last week, trend ${trendWord(outlet.avg, outlet.prevAvg)}`).join("\n");
   return `You are the analyst behind a weekly review report for the owner of ${business.name}, a Javanese noodle restaurant in Yogyakarta with two outlets (fictional, for a demo). Write in ${lang === "id" ? "Indonesian (clear, relaxed, no slang)" : "English"}.
 
 Use ONLY the numbers and facts below. Do not invent numbers, staff names or events. Be concrete and practical: the owner reads this on WhatsApp on Monday morning.
 
-Last 7 days: ${facts.count} reviews (previous week ${facts.prevCount}), average ${facts.avg?.toFixed(2) ?? "-"} stars (previous ${facts.prevAvg?.toFixed(2) ?? "-"}), ${facts.replied} answered, median reply time ${facts.medianMin === null ? "-" : Math.round(facts.medianMin) + " minutes"}.
+Last 7 days: ${facts.count} reviews (previous week ${facts.prevCount}), average ${facts.avg?.toFixed(2) ?? "-"} stars (previous ${facts.prevAvg?.toFixed(2) ?? "-"}, trend ${trendWord(facts.avg, facts.prevAvg)}), ${facts.replied} answered, median reply time ${facts.medianMin === null ? "-" : Math.round(facts.medianMin) + " minutes"}.
 Outlets:
 ${outletLines}
 Complaint themes:

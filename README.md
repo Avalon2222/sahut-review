@@ -80,7 +80,7 @@ tests/                41 tes (node:test)
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # 41 tes
+npm test             # 42 tes
 npm run typecheck
 npm run build
 ```

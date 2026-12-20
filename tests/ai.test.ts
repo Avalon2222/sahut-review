@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { business } from "../src/data/business.ts";
-import { aiReply, callModel, cleanReply, readReplyRequest, readReportFacts, rejectReason, replyPrompt, signReply, toReport } from "../src/lib/ai.ts";
+import { aiReply, callModel, cleanReply, readReplyRequest, readReportFacts, rejectReason, replyPrompt, signReply, toReport, trendWord } from "../src/lib/ai.ts";
 import { analyze } from "../src/lib/analyze.ts";
 import { originAllowed } from "../src/lib/guard.ts";
 
@@ -114,4 +114,11 @@ test("only the site itself may call the AI endpoints", () => {
   assert.equal(originAllowed(h("https://sahut-review.vercel.app", "sahut-review.vercel.app")), true);
   assert.equal(originAllowed(h("https://evil.example", "sahut-review.vercel.app")), false);
   assert.equal(originAllowed(h(null, "sahut-review.vercel.app")), false);
+});
+
+test("report prompt spells out the rating trend", () => {
+  assert.match(trendWord(3.93, 3.95), /^flat/);
+  assert.equal(trendWord(4.2, 3.9), "UP 0.30");
+  assert.equal(trendWord(3.5, 3.9), "DOWN 0.40");
+  assert.equal(trendWord(null, 3.9), "no comparison");
 });
