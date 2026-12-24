@@ -4,7 +4,7 @@
 
 Sahut membaca ulasan Maps yang masuk, menulis balasan dengan suara pemilik, dan menahan ulasan berisiko sampai pemilik setuju. Setiap Senin pagi, ringkasan keluhan pelanggan dikirim ke WhatsApp pemilik, lengkap dengan 3 hal yang harus dibereskan minggu itu.
 
-**Demo:** https://sahut-review.vercel.app
+**Demo:** https://sahut.adfastones.com
 
 Restorannya, **Bakmi Lontar** (dua cabang di Yogyakarta: Kaliurang dan Prawirotaman), adalah restoran fiktif. Ulasan, nama pengulas, dan nomor teleponnya juga fiktif. Tampilan "Maps" di demo adalah simulasi netral, tidak terhubung ke Google atau layanan peta mana pun.
 

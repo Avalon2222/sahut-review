@@ -111,9 +111,9 @@ test("AI reports need a headline, a summary and at least two actions", () => {
 
 test("only the site itself may call the AI endpoints", () => {
   const h = (origin: string | null, host: string) => new Headers({ ...(origin ? { origin } : {}), host });
-  assert.equal(originAllowed(h("https://sahut-review.vercel.app", "sahut-review.vercel.app")), true);
-  assert.equal(originAllowed(h("https://evil.example", "sahut-review.vercel.app")), false);
-  assert.equal(originAllowed(h(null, "sahut-review.vercel.app")), false);
+  assert.equal(originAllowed(h("https://sahut.adfastones.com", "sahut.adfastones.com")), true);
+  assert.equal(originAllowed(h("https://evil.example", "sahut.adfastones.com")), false);
+  assert.equal(originAllowed(h(null, "sahut.adfastones.com")), false);
 });
 
 test("report prompt spells out the rating trend", () => {
