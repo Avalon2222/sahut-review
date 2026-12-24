@@ -1,6 +1,6 @@
 import type { Lang, Risk, Status, Tone } from "./types.ts";
 
-export const STUDIO_URL = "https://adfa-stones.vercel.app/?ref=sahut-review";
+export const STUDIO_URL = "https://adfastones.com/?ref=sahut-review";
 
 const id = {
   conceptTag: "Proyek konsep",
