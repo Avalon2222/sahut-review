@@ -92,7 +92,7 @@ export function App({ initialLang }: { initialLang: Lang }) {
         </div>
       </header>
 
-      <main id="top">
+      <main>
         <Hero lang={lang} />
         <section className="workspace-wrap" id="workspace">
           <div className="section-head">
