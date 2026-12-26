@@ -89,4 +89,4 @@ Mode AI butuh `GROQ_API_KEY` (lihat `.env.example`). Tanpa kunci, semua fitur te
 
 ## Lisensi
 
-MIT
+Hak cipta dilindungi, bukan open source. Lihat [LICENSE](LICENSE).
