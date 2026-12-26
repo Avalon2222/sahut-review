@@ -66,3 +66,19 @@ test("rating-only reviews get a short thank-you", () => {
   const reply = composeReply({ id: "s1", author: "Ardi", stars: 5, text: "", outlet: "kaliurang" }, analyze("", 5), { signature: "Danu", offerGesture: false }, "warm");
   assert.match(reply, /bintang 5/);
 });
+
+test("a reviewer without a name is not greeted by a placeholder", () => {
+  assert.equal(firstName("Tamu"), "");
+  assert.equal(firstName("Guest"), "");
+  assert.equal(firstName("Rizky Aditya"), "Rizky");
+  const settings = { signature: "Danu, Bakmi Lontar", offerGesture: false };
+  const base = { id: "t-1", outlet: "kaliurang" as const, stars: 5 as const, photos: 0, authorReviews: 1 };
+  const idReview = { ...base, author: "Tamu", text: "Bakminya enak banget, kuahnya gurih." };
+  const enReview = { ...base, author: "Guest", text: "Great noodles and friendly staff, will come back." };
+  for (const tone of ["warm", "pro", "short"] as const) {
+    const idReply = composeReply(idReview, analyze(idReview.text, idReview.stars), settings, tone);
+    assert.ok(!/Tamu/.test(idReply) && !/Kak\s+[!,]/.test(idReply), idReply);
+    const enReply = composeReply(enReview, analyze(enReview.text, enReview.stars), settings, tone);
+    assert.ok(!/Guest/.test(enReply) && /there/.test(enReply), enReply);
+  }
+});

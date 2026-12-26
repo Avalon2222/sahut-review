@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { Status } from "@/lib/types";
 
-const PALETTE = ["#f59e0b", "#ef6f53", "#10b981", "#6366f1", "#ec4899", "#0ea5e9", "#84cc16", "#a855f7", "#14b8a6", "#f97316"];
+/** Initial circles like the ones a listing shows for reviewers without a photo. */
+const PALETTE = ["#b4491c", "#0f766e", "#2850c8", "#7a3fc4", "#b3246b", "#55730f", "#a5610a", "#0e7490", "#5b5bd6", "#4b5a70"];
 
 export function hue(name: string) {
   let h = 0;
@@ -19,7 +20,7 @@ export function initials(name: string) {
 
 export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   return (
-    <span className="avatar" style={{ width: size, height: size, background: hue(name), fontSize: size * 0.38 }} aria-hidden>
+    <span className="avatar" style={{ width: size, height: size, background: hue(name), fontSize: Math.round(size * 0.38) }} aria-hidden>
       {initials(name)}
     </span>
   );
@@ -55,17 +56,34 @@ export function Stars({ value, size = 14, label }: { value: number; size?: numbe
   );
 }
 
-const STATUS_CLASS: Record<Status, string> = {
-  processing: "pill pill-proc",
-  scheduled: "pill pill-sched",
-  approval: "pill pill-appr",
-  escalated: "pill pill-esc",
-  published: "pill pill-pub",
-  unanswered: "pill pill-old",
+/** One star glyph, for "4,2 ★" style numbers where a font star would look off. */
+export function Star({ size = 12, className }: { size?: number; className?: string }) {
+  return (
+    <svg className={`star-one ${className || ""}`} width={size} height={size} viewBox="0 0 20 20" aria-hidden>
+      <path d={STAR} className="star-on" />
+    </svg>
+  );
+}
+
+/** The three routes a review can take, plus the states around them. */
+export const ROUTE_OF: Record<Status, "auto" | "owner" | "held" | "idle" | "busy"> = {
+  processing: "busy",
+  scheduled: "auto",
+  published: "auto",
+  approval: "owner",
+  escalated: "held",
+  unanswered: "idle",
 };
 
+const STATUS_ICON: Record<Status, IconName> = { processing: "spark", scheduled: "clock", approval: "pen", escalated: "shield", published: "check", unanswered: "dash" };
+
 export function StatusPill({ status, children }: { status: Status; children: ReactNode }) {
-  return <span className={STATUS_CLASS[status]}>{children}</span>;
+  return (
+    <span className={`pill pill-${status}`}>
+      <Icon name={STATUS_ICON[status]} size={12} />
+      {children}
+    </span>
+  );
 }
 
 /** Types text out once when `animate` is true; otherwise shows it at once. */
@@ -114,18 +132,43 @@ export function useNow(interval = 1000) {
   return now;
 }
 
+/** True while the element is on screen and the tab is visible; animations rest otherwise. */
+export function useOnScreen(ref: RefObject<Element | null>, margin = "0px") {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    let inView = true;
+    const update = () => setOn(inView && document.visibilityState === "visible");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = Boolean(entry?.isIntersecting);
+        update();
+      },
+      { rootMargin: margin },
+    );
+    observer.observe(node);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [ref, margin]);
+  return on;
+}
+
 export function Countdown({ until, total }: { until: number; total: number }) {
   const now = useNow(250);
   const left = Math.max(0, until - now);
   const sec = Math.ceil(left / 1000);
-  const frac = total > 0 ? left / (total * 1000) : 0;
-  const r = 9;
+  const frac = total > 0 ? Math.min(1, left / (total * 1000)) : 0;
+  const r = 7;
   const c = 2 * Math.PI * r;
   return (
     <span className="countdown">
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
-        <circle cx="11" cy="11" r={r} fill="none" stroke="currentColor" strokeOpacity=".2" strokeWidth="2.5" />
-        <circle cx="11" cy="11" r={r} fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform="rotate(-90 11 11)" strokeLinecap="round" />
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+        <circle cx="9" cy="9" r={r} fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="2.2" />
+        <circle cx="9" cy="9" r={r} fill="none" stroke="currentColor" strokeWidth="2.2" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform="rotate(-90 9 9)" strokeLinecap="round" />
       </svg>
       <b>
         {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")}
@@ -134,7 +177,42 @@ export function Countdown({ until, total }: { until: number; total: number }) {
   );
 }
 
-type IconName = "spark" | "check" | "clock" | "alert" | "pin" | "play" | "stop" | "wa" | "refresh" | "edit" | "back" | "inbox" | "chart" | "bolt" | "send" | "pen" | "shield" | "x" | "plus" | "reply" | "pause" | "camera";
+export type IconName =
+  | "spark"
+  | "check"
+  | "clock"
+  | "alert"
+  | "pin"
+  | "play"
+  | "stop"
+  | "wa"
+  | "refresh"
+  | "edit"
+  | "back"
+  | "inbox"
+  | "chart"
+  | "bolt"
+  | "send"
+  | "pen"
+  | "shield"
+  | "x"
+  | "plus"
+  | "reply"
+  | "pause"
+  | "camera"
+  | "search"
+  | "copy"
+  | "undo"
+  | "menu"
+  | "arrow"
+  | "arrow-up-right"
+  | "chevron"
+  | "dash"
+  | "eye"
+  | "store"
+  | "sliders"
+  | "globe"
+  | "lock";
 
 const PATHS: Record<IconName, ReactNode> = {
   spark: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor" stroke="none" />,
@@ -179,6 +257,44 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="13" r="3.2" />
     </>
   ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+      <path d="M15.5 8.5v-2a2 2 0 00-2-2h-7a2 2 0 00-2 2v7a2 2 0 002 2h2" />
+    </>
+  ),
+  undo: <path d="M8 5L3.5 9.5 8 14M4 9.5h10a6 6 0 010 12h-3" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  arrow: <path d="M4 12h15M13 6l6 6-6 6" />,
+  "arrow-up-right": <path d="M7 17L17 7M9 7h8v8" />,
+  chevron: <path d="M9 5l7 7-7 7" />,
+  dash: <path d="M6 12h12" />,
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </>
+  ),
+  store: <path d="M4 10l1.5-5.5h13L20 10M4 10v9.5h16V10M4 10h16M9.5 19.5v-5h5v5" />,
+  sliders: <path d="M5 7h7M16 7h3M5 12h2M11 12h8M5 17h9M18 17h1M14 5v4M9 10v4M16 15v4" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5.5" y="11" width="13" height="9" rx="2" />
+      <path d="M8.5 11V8a3.5 3.5 0 017 0v3" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 18, className }: { name: IconName; size?: number; className?: string }) {
@@ -189,18 +305,50 @@ export function Icon({ name, size = 18, className }: { name: IconName; size?: nu
   );
 }
 
-/** The Sahut mark: a speech bubble holding a star. */
+/** The Sahut mark: a speech bubble that is also a map pin, holding a star. */
 export function Logo({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden>
-      <defs>
-        <linearGradient id="sahut-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffd27a" />
-          <stop offset="1" stopColor="#ff9f43" />
-        </linearGradient>
-      </defs>
-      <path d="M20 3.5c-9.4 0-16.5 6.6-16.5 14.9 0 4.4 2 8.3 5.3 11l-1.4 7.1 7.3-3.6c1.7.5 3.4.7 5.3.7 9.4 0 16.5-6.6 16.5-15.2S29.4 3.5 20 3.5z" fill="url(#sahut-g)" />
-      <path d="M20 9.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L20 22.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#1a1206" />
+      <path d="M14 3h12a10 10 0 0 1 10 10v6a10 10 0 0 1-10 10h-1.4L20 37.5 15.4 29H14A10 10 0 0 1 4 19v-6A10 10 0 0 1 14 3z" fill="#11203a" />
+      <path d={STAR} fill="#f6b21a" transform="translate(12.4 8.2) scale(.76)" />
     </svg>
   );
+}
+
+/** Brings the owner's app window under the sticky header. */
+export function toApp(behavior: "smooth" | "instant" = "smooth") {
+  document.getElementById("app")?.scrollIntoView({ behavior, block: "start" });
+}
+
+/** Copies text and reports back for a short "copied" state. */
+export function useCopy(): [boolean, (text: string) => void] {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const copy = (text: string) => {
+    const done = () => {
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1800);
+    };
+    const fallback = () => {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+        done();
+      } catch {
+        /* nothing more to try */
+      }
+      area.remove();
+    };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  };
+  return [copied, copy];
 }

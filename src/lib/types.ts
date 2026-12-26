@@ -54,6 +54,8 @@ export type Review = {
   reply?: Reply;
   /** When a scheduled draft publishes itself. */
   publishAt?: number;
+  /** When its countdown started, so the ring can show how much is left. */
+  scheduledAt?: number;
   /** Written by the visitor in "try it yourself" or played by the demo scenario. */
   live?: boolean;
 };
@@ -74,4 +76,4 @@ export type Settings = {
   watchWords: string[];
 };
 
-export type Activity = { id: string; at: number; kind: "new" | "drafted" | "published" | "approval" | "escalated" | "alert" | "bulk"; reviewId?: string; count?: number };
+export type Activity = { id: string; at: number; kind: "new" | "drafted" | "published" | "approval" | "escalated" | "alert" | "bulk" | "undone"; reviewId?: string; count?: number };
