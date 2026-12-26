@@ -11,9 +11,12 @@ import type { Analysis, Lang, OutletId, Settings, Tone, Topic } from "./types.ts
 type ReplyInput = { id: string; author: string; stars: number; text: string; outlet: OutletId };
 type Line = Record<Lang, string[]>;
 
+/** Stand-in names for a reviewer who gave none: greeting them by it would read "Halo Kak Tamu". */
+const NO_NAME = /^(tamu|guest|anonim|anonymous|pelanggan|pengguna|user|kak)$/i;
+
 export function firstName(author: string): string {
-  const first = author.trim().split(/\s+/)[0] || "";
-  return first.replace(/[^\p{L}'-]/gu, "") || "";
+  const first = (author.trim().split(/\s+/)[0] || "").replace(/[^\p{L}'-]/gu, "");
+  return NO_NAME.test(first) ? "" : first;
 }
 
 /** A small stable hash, so the same review and variant always give the same reply. */

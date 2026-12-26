@@ -66,7 +66,7 @@ export function replyPrompt(req: ReplyRequest, analysis: Analysis): string {
   return `You write the owner's public reply to a Maps review for ${outlet.name}, one of two outlets of ${business.name}, a Javanese noodle (bakmi jawa) restaurant in Yogyakarta, Indonesia. The restaurant is fictional (a product demo), but write as the real owner, ${business.owner}.
 
 Rules:
-- Write in ${lang === "id" ? "Indonesian (natural, friendly, not stiff; address the reviewer as \"Kak " + name + "\")" : "English (address the reviewer by first name, " + name + ")"}. Tone: ${TONE_RULE[req.tone]}.
+- Write in ${lang === "id" ? "Indonesian (natural, friendly, not stiff; address the reviewer as \"" + (name ? "Kak " + name : "Kak") + "\")" : "English (" + (name ? "address the reviewer by first name, " + name : "the reviewer gave no name, greet them with \"Hi there\"") + ")"}. Tone: ${TONE_RULE[req.tone]}.
 - Start with a greeting line, then the reply. Do NOT add a sign-off or signature; the system adds it.
 - Mention something specific from the review (a dish, what they liked).
 - For each complaint: acknowledge it honestly without excuses or blaming the guest. If a FACT below addresses it, use that fact. Otherwise say the feedback is passed to the team.

@@ -3,16 +3,9 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const display = localFont({ src: "../fonts/bricolage-grotesque.woff2", variable: "--font-display", weight: "200 800", display: "swap" });
-const sans = localFont({
-  src: [
-    { path: "../fonts/dm-sans.woff2", style: "normal" },
-    { path: "../fonts/dm-sans-italic.woff2", style: "italic" },
-  ],
-  variable: "--font-sans",
-  weight: "100 1000",
-  display: "swap",
-});
+const display = localFont({ src: "../fonts/fraunces.woff2", variable: "--font-display", weight: "100 900", display: "swap" });
+const sans = localFont({ src: "../fonts/geist.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
+const mono = localFont({ src: "../fonts/geist-mono.woff2", variable: "--font-mono", weight: "100 900", display: "swap" });
 
 const url = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 const title = "Sahut · Asisten AI balas ulasan Maps untuk restoran";
@@ -30,11 +23,11 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#0a0d14", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f6f1e4", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${display.variable} ${sans.variable}`}>
+    <html lang="id" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

@@ -36,12 +36,12 @@ export function quickDraft(review: Review, settings: Settings, tone: Tone = sett
 /** Puts a drafted review on its route. */
 export function placeDraft(review: Review, draft: Review["draft"], settings: Settings, now: number): Review {
   const status = route(review, settings);
-  return { ...review, draft, status, ...(status === "scheduled" ? { publishAt: now + settings.delaySeconds * 1000 } : { publishAt: undefined }) };
+  return { ...review, draft, status, ...(status === "scheduled" ? { publishAt: now + settings.delaySeconds * 1000, scheduledAt: now } : { publishAt: undefined, scheduledAt: undefined }) };
 }
 
 export function publish(review: Review, now: number, by: "auto" | "owner"): Review {
   if (!review.draft) return review;
-  return { ...review, status: "published", reply: { text: review.draft.text, at: now, by, mode: review.draft.mode }, publishAt: undefined };
+  return { ...review, status: "published", reply: { text: review.draft.text, at: now, by, mode: review.draft.mode }, publishAt: undefined, scheduledAt: undefined };
 }
 
 /** Publishes every scheduled draft whose countdown has ended. */
