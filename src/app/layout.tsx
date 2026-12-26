@@ -20,7 +20,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: "Sahut", title, description, url: "/", locale: "id_ID", alternateLocale: ["en_US"], images: [{ url: "/og.png", width: 1200, height: 630, alt: title }] },
   twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
-  robots: { index: true, follow: true },
+  // Demo untuk bisnis fiktif, jadi tidak perlu muncul di mesin pencari.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: "#f6f1e4", width: "device-width", initialScale: 1, viewportFit: "cover" };
