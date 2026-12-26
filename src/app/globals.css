@@ -2872,6 +2872,14 @@ textarea.draft-box:focus {
   color: var(--ink-3);
 }
 
+.maps-line {
+  display: block;
+}
+
+.maps-hours {
+  white-space: nowrap;
+}
+
 .maps-open {
   font-weight: 600;
   color: var(--green-ink);

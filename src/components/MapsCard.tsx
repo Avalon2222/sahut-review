@@ -38,8 +38,11 @@ export function MapsCard({ review, reviews, lang, now, animate, compact }: { rev
           <Stars value={stats.avg} size={13} />
           <span>({stats.count})</span>
         </span>
-        <span className="maps-sub">
-          {business.category[lang]} · <span className="maps-open">{t.openNow}</span> · {business.hours}
+        <span className="maps-sub maps-line">
+          {business.category[lang]} ·{" "}
+          <span className="maps-hours">
+            <span className="maps-open">{t.openNow}</span> · {business.hours}
+          </span>
         </span>
         <span className="maps-sub">
           <Icon name="pin" size={12} /> {outlet.address}
